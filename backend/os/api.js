@@ -66,7 +66,7 @@ export function makeApi(db,config){
  }
  if(path==='/api/refs'&&!post){
   const kind=url.searchParams.get('kind');if(kind==='user'){if(!['KTS Admin','National Lead','Regional Lead'].includes(u.role))fail(403,'Forbidden');return json(db.all('SELECT id,username,region FROM users WHERE tenant=? AND project=? AND role=? AND active=1 LIMIT 5000',...db.scope(u),'Deployment Trainer').filter(x=>regionOK(u,x.region)).map(x=>({id:x.id,title:x.username,region:x.region})));}
-  if(!modules[kind]?.read.includes(u.role))fail(403,'Forbidden');return json(visible(db,u,kind).slice(0,5000).map(x=>({id:x.id,title:x.title,region:x.region})));
+  if(!modules[kind]?.read.includes(u.role))fail(403,'Forbidden');return json(visible(db,u,kind).slice(0,5000).map(x=>({id:x.id,title:view(u,x).title,region:x.region})));
  }
  if(path==='/api/records'&&post){const b=await body(req);return json(mutate(u,req,b,()=>writeRecord(db,u,b)));}
  if(path==='/api/dashboard'&&!post)return json(metrics(db,u));

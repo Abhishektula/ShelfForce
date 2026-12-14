@@ -19,7 +19,7 @@ async function setup(){
  const save=async(user,record,expected=200,key=token())=>{const r=await act(user,'records',record,key);const b=await r.json();assert.equal(r.status,expected,JSON.stringify(b));return b;};
  return {db,config,api,call,enroll,act,save};
 }
-const rdData={code:'RD-N-1',asm:'ASM-N',base:'Delhi',city:'Delhi',km:80,distanceSource:'verified road estimate',distanceDate:'2027-05-31',overnight:false,days:5,dms:true,sfa:true,devices:true,people:true,connectivity:true};
+const rdData={code:'RD-N-1',asm:'ASM-N',base:'Delhi',city:'Delhi',km:80,distanceSource:'verified road estimate',distanceDate:'2025-05-31',overnight:false,days:5,dms:true,sfa:true,devices:true,people:true,connectivity:true};
 const create=(kind,region,status,data,title=kind)=>({kind,region,status,data,title});
 function edit(db,u,id,status,changes={}){const old=db.record(u.user,id);return {id:old.id,version:old.version,kind:old.kind,region:old.region,title:old.title,status,data:old.data,...changes};}
 test('authentication, MFA, CSRF, scope isolation, workflow, planning, credentials, AI',async t=>{
@@ -43,9 +43,9 @@ test('authentication, MFA, CSRF, scope isolation, workflow, planning, credential
  assert.equal((await (await act(east,'records?kind=rd')).json()).items.length,0);
  assert.equal((await (await act(trainer,'records?kind=rd')).json()).items.length,0);
  assert.equal((await (await act(client,'records?kind=rd')).json()).items[0].data.distanceSource,undefined);
- const resource=await save(north,create('resource','North','Available',{user:trainer.user.id,base:'Delhi',month:'2027-06',days:17,certified:true,backup:false}));
+ const resource=await save(north,create('resource','North','Available',{user:trainer.user.id,base:'Delhi',month:'2025-06',days:17,certified:true,backup:false}));
  assert.ok(resource.id);
- const route=await (await act(north,'route?month=2027-06')).json();assert.equal(route.proposals.length,1);assert.equal(route.proposals[0].classification,'Hub');
+ const route=await (await act(north,'route?month=2025-06')).json();assert.equal(route.proposals.length,1);assert.equal(route.proposals[0].classification,'Hub');
  const d=route.proposals[0];const j=await save(north,create('journey','North','Draft',{rd:d.rd,trainer:d.trainer,start:d.start,days:d.days,travelDays:d.travelDays}));
  await save(north,edit(db,north,j.id,'Submitted'));
  await save(north,edit(db,north,j.id,'Approved'),403);
@@ -53,7 +53,7 @@ test('authentication, MFA, CSRF, scope isolation, workflow, planning, credential
  assert.equal((await (await act(trainer,'records?kind=journey')).json()).items.length,1);
  assert.equal((await (await act(otherTrainer,'records?kind=journey')).json()).items.length,0);
  assert.equal((await (await act(trainer,'records?kind=rd')).json()).items.length,1);
- const trData={rd:rd.id,journey:j.id,mode:'On-site',date:'2027-06-05',modules:5,total:5,participants:20,assessment:85,signoff:true,evidence:'EVID-1'};
+ const trData={rd:rd.id,journey:j.id,mode:'On-site',date:'2025-06-05',modules:5,total:5,participants:20,assessment:85,signoff:true,evidence:'EVID-1'};
  const tr=await save(trainer,create('training','North','Draft',trData));
  await save(otherTrainer,edit(db,trainer,tr.id,'Submitted'),404);
  await save(trainer,edit(db,trainer,tr.id,'Submitted',{data:{...trData,signoff:false}}),400);
@@ -64,8 +64,9 @@ test('authentication, MFA, CSRF, scope isolation, workflow, planning, credential
  await save(mis,edit(db,mis,tr.id,'Certified'),403);
  await save(nmis,edit(db,nmis,tr.id,'Certified'));
  const dashboard=await (await act(client,'dashboard')).json();assert.equal(dashboard.coverage,50);
+ assert.equal((await (await act(client,'refs?kind=training')).json())[0].title,'Certified RD training');
  const clientTraining=(await (await act(client,'records?kind=training')).json()).items[0];assert.equal(clientTraining.status,'Certified');assert.equal(clientTraining.owner,undefined);assert.equal(clientTraining.data.evidence,undefined);
- const att=create('attendance','North','Draft',{date:'2027-06-01',journey:j.id,hours:8,activity:'Training'});
+ const att=create('attendance','North','Draft',{date:'2025-06-01',journey:j.id,hours:8,activity:'Training'});
  const key=token(),one=await save(trainer,att,200,key),two=await save(trainer,att,200,key);assert.equal(one.id,two.id);
  await save(trainer,{...att,title:'tampered'},409,key);
  await save(trainer,edit(db,trainer,one.id,'Submitted'));await save(north,edit(db,north,one.id,'Approved'));
