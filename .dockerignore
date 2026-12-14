@@ -1,0 +1,10 @@
+.git
+node_modules
+*.sqlite*
+.env*
+coverage
+tests
+frontend/page.js
+backend/worker.js
+backend/server.js
+backend/sqlite.js
